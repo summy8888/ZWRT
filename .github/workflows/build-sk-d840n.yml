@@ -72,13 +72,13 @@ jobs:
           echo "=== verify required configs ==="
           for k in \
             CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y \
-            CONFIG_PACKAGE_kmod-fs-exfat \
-            CONFIG_PACKAGE_exfat-mkfs \
-            CONFIG_PACKAGE_kmod-fs-vfat \
-            CONFIG_PACKAGE_dosfstools \
-            CONFIG_PACKAGE_kmod-inet-diag \
-            CONFIG_PACKAGE_kmod-nft-tproxy \
-            CONFIG_PACKAGE_kmod-nf-tproxy \
+            CONFIG_PACKAGE_kmod-fs-exfat=y \
+            CONFIG_PACKAGE_exfat-mkfs=y \
+            CONFIG_PACKAGE_kmod-fs-vfat=y \
+            CONFIG_PACKAGE_dosfstools=y \
+            CONFIG_PACKAGE_kmod-inet-diag=y \
+            CONFIG_PACKAGE_kmod-nft-tproxy=y \
+            CONFIG_PACKAGE_kmod-nf-tproxy=y \
             $(for name in $EXTRA_PKGS; do echo "CONFIG_PACKAGE_${name}=y"; done); do
             grep -q "^${k}$" .config || { echo "MISSING: $k"; exit 1; }
           done
