@@ -68,7 +68,7 @@ jobs:
           make defconfig
           echo "=== verify required configs ==="
           for k in \
-            CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n \
+            CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y \
             CONFIG_PACKAGE_kmod-fs-exfat \
             CONFIG_PACKAGE_exfat-mkfs \
             CONFIG_PACKAGE_kmod-fs-vfat \
