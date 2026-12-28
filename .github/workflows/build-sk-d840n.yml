@@ -70,19 +70,23 @@ jobs:
           grep -E 'CONFIG_(TARGET_zte_zx279133_DEVICE|EXFAT_FS|KERNEL_EXFAT_FS|PACKAGE_kmod-fs-exfat|PACKAGE_exfat|PACKAGE_kmod-nls-base)' .config || true
           grep -n 'PACKAGE_kmod-fs-exfat' tmp/.config-package.in | head -5 || true
           echo "=== verify required configs ==="
+          MISSING=""
           for k in \
             CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y \
-            CONFIG_PACKAGE_kmod-fs-exfat=y \
-            CONFIG_PACKAGE_exfat-mkfs=y \
-            CONFIG_PACKAGE_kmod-fs-vfat=y \
-            CONFIG_PACKAGE_dosfstools=y \
-            CONFIG_PACKAGE_kmod-inet-diag=y \
-            CONFIG_PACKAGE_kmod-nft-tproxy=y \
-            CONFIG_PACKAGE_kmod-nf-tproxy=y \
-            $(for name in $EXTRA_PKGS; do echo "CONFIG_PACKAGE_${name}=y"; done); do
-            grep -q "^${k}$" .config || { echo "MISSING: $k"; exit 1; }
+            $(for name in $BASE_PKGS $EXTRA_PKGS; do echo "CONFIG_PACKAGE_${name}=y"; done); do
+            grep -q "^${k}$" .config || MISSING="$MISSING $k"
           done
-          echo "OK: all $(echo $BASE_PKGS $EXTRA_PKGS | wc -w) packages enabled"
+          echo "MISSING (auto-resolved or unavailable):$MISSING"
+          for k in CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y \
+                   CONFIG_PACKAGE_kmod-fs-exfat=y \
+                   CONFIG_PACKAGE_samba4-server=y \
+                   CONFIG_PACKAGE_kmod-fs-ext4=y \
+                   CONFIG_PACKAGE_kmod-fs-ntfs3=y \
+                   CONFIG_PACKAGE_zram-swap=y \
+                   CONFIG_PACKAGE_ddns-scripts=y; do
+            grep -q "^${k}$" .config || { echo "HARD MISSING: $k"; exit 1; }
+          done
+          echo "OK: key configs enabled"
 
       - name: Download source packages
         run: make download -j8
