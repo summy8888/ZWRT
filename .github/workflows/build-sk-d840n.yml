@@ -39,15 +39,31 @@ jobs:
       - name: Load custom config
         run: |
           curl -fsSL https://raw.githubusercontent.com/keduowei/AutoOpenwrt/main/zte.config -o .config
-          for k in \
-            CONFIG_PACKAGE_kmod-fs-exfat \
-            CONFIG_PACKAGE_exfat-mkfs \
-            CONFIG_PACKAGE_kmod-fs-vfat \
-            CONFIG_PACKAGE_dosfstools \
-            CONFIG_PACKAGE_kmod-inet-diag \
-            CONFIG_PACKAGE_kmod-nft-tproxy \
-            CONFIG_PACKAGE_kmod-nf-tproxy; do
-            sed -i -e "s/^# ${k} is not set$/${k}=y/" -e "s/^${k}=m$/${k}=y/" .config
+          BASE_PKGS="kmod-fs-exfat exfat-mkfs kmod-fs-vfat dosfstools kmod-inet-diag kmod-nft-tproxy kmod-nf-tproxy"
+          EXTRA_PKGS="
+            libstdcpp6 libatomic1
+            kmod-fs-ext4 e2fsprogs blkid lsblk exfat-fsck
+            kmod-fs-ntfs3 ntfs3-mount kmod-nls-cp936 kmod-nls-ucs2-utils
+            kmod-fs-cifs kmod-fs-smbfs-common automount luci-app-cifs-mount
+            luci-app-diskman luci-app-filetransfer parted
+            samba4-server samba4-libs luci-app-samba4 wsdd2
+            vsftpd luci-app-vsftpd
+            zram-swap kmod-zram kmod-lib-lzo
+            ddns-scripts ddns-scripts-services luci-app-ddns
+            etherwake luci-app-wol
+            bash htop curl nano unzip ss coreutils-timeout
+            luci-app-fwupdate luci-app-ramfree
+            luci-theme-argon luci-theme-winbox luci-theme-winbox-addon-lede luci-theme-winbox-addon-zwrt luci-theme-winbox-legacy
+            luci-compat luci-lib-base luci-lib-fs luci-lib-ip luci-lib-ipkg luci-lib-jsonc luci-lib-nixio luci-lua-runtime lua liblua5.1.5 libubus-lua liblucihttp-lua
+            luci-i18n-cifs-mount-zh-cn luci-i18n-diskman-zh-cn luci-i18n-samba4-zh-cn luci-i18n-vsftpd-zh-cn
+            luci-i18n-ddns-zh-cn luci-i18n-wol-zh-cn luci-i18n-fwupdate-zh-cn luci-i18n-ramfree-zh-cn
+            luci-i18n-argon-config-zh-cn
+          "
+          for name in $BASE_PKGS $EXTRA_PKGS; do
+            k="CONFIG_PACKAGE_${name}=y"
+            sed -i -e "s/^# CONFIG_PACKAGE_${name} is not set$/${k}/" \
+                   -e "s/^CONFIG_PACKAGE_${name}=.*$/${k}/" .config
+            grep -q "^${k}$" .config || echo "${k}" >> .config
           done
           make defconfig
           echo "=== verify required configs ==="
@@ -59,10 +75,11 @@ jobs:
             CONFIG_PACKAGE_dosfstools \
             CONFIG_PACKAGE_kmod-inet-diag \
             CONFIG_PACKAGE_kmod-nft-tproxy \
-            CONFIG_PACKAGE_kmod-nf-tproxy; do
-            grep -q "^${k}=y" .config || { echo "MISSING: $k"; exit 1; }
-            echo "OK: $k"
+            CONFIG_PACKAGE_kmod-nf-tproxy \
+            $(for name in $EXTRA_PKGS; do echo "CONFIG_PACKAGE_${name}=y"; done); do
+            grep -q "^${k}$" .config || { echo "MISSING: $k"; exit 1; }
           done
+          echo "OK: all $(echo $BASE_PKGS $EXTRA_PKGS | wc -w) packages enabled"
 
       - name: Download source packages
         run: make download -j8
