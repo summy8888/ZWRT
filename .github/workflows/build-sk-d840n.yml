@@ -66,6 +66,9 @@ jobs:
             grep -q "^${k}$" .config || echo "${k}" >> .config
           done
           make defconfig
+          echo "=== DIAG ==="
+          grep -E 'CONFIG_(TARGET_zte_zx279133_DEVICE|EXFAT_FS|KERNEL_EXFAT_FS|PACKAGE_kmod-fs-exfat|PACKAGE_exfat|PACKAGE_kmod-nls-base)' .config || true
+          grep -n 'PACKAGE_kmod-fs-exfat' tmp/.config-package.in | head -5 || true
           echo "=== verify required configs ==="
           for k in \
             CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y \
